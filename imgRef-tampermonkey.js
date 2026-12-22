@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         reduce google photos to img
 // @namespace    https://github.com/octo-badger/
-// @version      2026-02-02
+// @version      2026-12-22
 // @description  google photos image reference viewer with pinch-zoom and grid overlay (generated from imgRef.htm using build script)
 // @author       Richard Lidstone
 // @run-at       context-menu
@@ -15,8 +15,11 @@
 
     const styl = `<style>
 
+            html { overflow: hidden; }
+
             body 
             {
+                position: relative;                 /* with html overflow, clips the image and grid to the screen (or android zooms the whole page out to fit them) */
                 touch-action: none;
                 display: flex;
                 flex-direction: column;
@@ -182,7 +185,7 @@
         const context = canvas.getContext("2d");
         const eventCache = new Map();
 
-        let pinch = {};
+        let pinch = null;
         let pinchTarget = img;
         
         const state = {
@@ -227,7 +230,7 @@
         {
             console.log('checkPinch');
             pinch = null;                                                               // we always want to reset when pointer events are added or deleted 
-            if(eventCache.size === 2)                                                   // if we have exactly 2 pointer events...
+            if(eventCache.size === 2 && pinchTarget)                                    // if we have exactly 2 pointer events, and aren't locked...
             {
                 /*
                 const [key1, key2] = Array.from(eventCache.keys());                         // get both keys
@@ -278,7 +281,7 @@
             {
                 eventCache.set(id, e);                                                              // is this required? Is a new event created on move?
 
-                if(eventCache.size === 2)
+                if(pinch)
                 {
                     const events = [...eventCache.values()];                // Array.from / spread isn't redundant, because the spread uses the iterator, leaving it broken for the second spread, so creating an array here is necessary
                     const {distance, width, height, zoomCentreX, zoomCentreY} = pinch.start;
@@ -333,9 +336,15 @@
         }
 
 
+        function setPinchTarget(target)
+        {
+            pinchTarget = target;
+            checkPinch();                                                               // restart any pinch in progress against the new target
+        }
+
         function enableImage()
         {
-            pinchTarget = document.querySelector('img#reference');
+            setPinchTarget(img);
             buttonClass('hidden', 'locked');
             buttonClass('selected', 'image');
             buttonClass('', 'unlocked', 'grid');
@@ -343,7 +352,7 @@
 
         function enableGrid()
         {
-            pinchTarget = document.querySelector('canvas#grid');
+            setPinchTarget(canvas);
             buttonClass('selected', 'grid');
             buttonClass('hidden', 'locked');
             buttonClass('', 'unlocked', 'image');
@@ -351,7 +360,7 @@
 
         function lock()
         {
-            pinchTarget = null;
+            setPinchTarget(null);
             buttonClass('', 'locked');
             buttonClass('hidden', 'unlocked');
             buttonClass('disabled', 'image', 'grid');
@@ -363,8 +372,7 @@
         {
             classList('img#reference').toggle('flipped');
             buttonClassToggle('hidden', 'flip', 'flop');
-            img.style.left = -(parseInt(img.style.left) + img.clientWidth - window.innerWidth) + 'px';
-            canvas.style.left = -(parseInt(canvas.style.left) + canvas.clientWidth - window.innerWidth) + 'px';
+            [img, canvas].forEach(e => e.style.left = `${body.clientWidth - e.getBoundingClientRect().right}px`);      // mirror positions around the screen centre
         }
 
         function buttonClass(clazz, ...buttons)
