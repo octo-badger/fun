@@ -11,6 +11,8 @@ https://octo-badger.github.io/fun/random-scale.htm
 Image reference demo (self-implemented pinch-zoom for reasons):\
 https://octo-badger.github.io/fun/imgRef.htm
 
+On Android, open that page in Chrome and choose "Install app" from the menu. ImgRef then appears in the share menu, so an image can be sent to it from Google Photos and other apps.
+
 Image reference google photos subversion TamperMonkey script:\
 https://octo-badger.github.io/fun/imgRef-tampermonkey.js
 
