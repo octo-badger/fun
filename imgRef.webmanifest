@@ -1,0 +1,23 @@
+{
+    "id": "imgRef.htm",
+    "name": "ImgRef",
+    "description": "Pinch-zoom image reference viewer with grid overlay",
+    "start_url": "imgRef.htm",
+    "scope": "imgRef",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#ffffff",
+    "icons": [
+        { "src": "resources/imgRef-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "resources/imgRef-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "resources/imgRef-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ],
+    "share_target": {
+        "action": "imgRef-share",
+        "method": "POST",
+        "enctype": "multipart/form-data",
+        "params": {
+            "files": [{ "name": "image", "accept": ["image/*"] }]
+        }
+    }
+}
